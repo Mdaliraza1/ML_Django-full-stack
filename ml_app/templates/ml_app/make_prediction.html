@@ -1,0 +1,101 @@
+{% extends 'ml_app/base.html' %}
+
+{% block title %}Make Prediction - {{ model.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Model Info -->
+            <div class="card mb-4 border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-cpu text-success"></i>
+                        Model: {{ model.name }}
+                    </h5>
+                    <p class="text-muted mb-0">
+                        <span class="badge bg-{% if model.model_type == 'classification' %}primary{% elif model.model_type == 'regression' %}info{% else %}warning{% endif %} me-2">
+                            {{ model.get_model_type_display }}
+                        </span>
+                        <span class="badge bg-secondary">{{ model.algorithm|title }}</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Prediction Form -->
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-lightning"></i> Make Prediction
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            {% for column in feature_columns %}
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ column }}" class="form-label fw-bold">
+                                    <i class="bi bi-input-cursor"></i> {{ column }}
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="{{ column }}" 
+                                       name="{{ column }}" 
+                                       placeholder="Enter value for {{ column }}"
+                                       required>
+                                <div class="form-text">Enter a value for {{ column }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Prediction Type Info -->
+                        <div class="alert alert-info" role="alert">
+                            <h6 class="alert-heading">
+                                <i class="bi bi-info-circle"></i> Prediction Information
+                            </h6>
+                            <p class="mb-0">
+                                {% if model.model_type == 'classification' %}
+                                    This model will predict a category or class based on the input values.
+                                {% elif model.model_type == 'regression' %}
+                                    This model will predict a continuous numerical value based on the input values.
+                                {% else %}
+                                    This model will assign the input to a cluster group.
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'model_detail' model.id %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="bi bi-arrow-left"></i> Back to Model
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-lightning"></i> Make Prediction
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Feature Information -->
+            <div class="card mt-4 border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-list-ul"></i> Required Features
+                    </h5>
+                    <p class="text-muted">Please provide values for all the following features:</p>
+                    <div class="row">
+                        {% for column in feature_columns %}
+                        <div class="col-md-4 col-sm-6 mb-2">
+                            <span class="badge bg-primary">{{ column }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

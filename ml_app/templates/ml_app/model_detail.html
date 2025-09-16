@@ -1,0 +1,204 @@
+{% extends 'ml_app/base.html' %}
+
+{% block title %}{{ model.name }} - Model Details{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Model Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h2 class="fw-bold">
+                        <i class="bi bi-cpu text-success"></i>
+                        {{ model.name }}
+                    </h2>
+                    <p class="text-muted">
+                        <span class="badge bg-{% if model.model_type == 'classification' %}primary{% elif model.model_type == 'regression' %}info{% else %}warning{% endif %} me-2">
+                            {{ model.get_model_type_display }}
+                        </span>
+                        <span class="badge bg-secondary">{{ model.algorithm|title }}</span>
+                    </p>
+                    <small class="text-muted">
+                        <i class="bi bi-calendar"></i> Created on {{ model.created_at|date:"F d, Y \a\t g:i A" }}
+                    </small>
+                </div>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'make_prediction' model.id %}" class="btn btn-primary">
+                        <i class="bi bi-lightning"></i> Make Prediction
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <h3 class="card-title">
+                        {% if model.accuracy %}
+                            {{ model.accuracy|floatformat:1 }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </h3>
+                    <p class="card-text">Accuracy</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <h3 class="card-title">{{ model.algorithm|title }}</h3>
+                    <p class="card-text">Algorithm</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <h3 class="card-title">{{ predictions|length }}</h3>
+                    <p class="card-text">Predictions Made</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <h3 class="card-title">{{ model.dataset.name }}</h3>
+                    <p class="card-text">Dataset</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Information -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i> Model Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Name:</strong></td>
+                            <td>{{ model.name }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Type:</strong></td>
+                            <td>{{ model.get_model_type_display }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Algorithm:</strong></td>
+                            <td>{{ model.algorithm|title }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Dataset:</strong></td>
+                            <td>
+                                <a href="{% url 'dataset_detail' model.dataset.id %}" class="text-decoration-none">
+                                    {{ model.dataset.name }}
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Target Column:</strong></td>
+                            <td><code>{{ model.parameters.target_column }}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Features:</strong></td>
+                            <td>{{ model.parameters.feature_columns|length }} columns</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-list-ul"></i> Feature Columns
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for column in model.parameters.feature_columns %}
+                        <div class="col-6 mb-1">
+                            <span class="badge bg-light text-dark">{{ column }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Predictions -->
+    {% if predictions %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-clock-history"></i> Recent Predictions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Input Data</th>
+                                    <th>Prediction</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prediction in predictions %}
+                                <tr>
+                                    <td>
+                                        <small>
+                                            {% for key, value in prediction.input_data.items %}
+                                                <span class="badge bg-light text-dark me-1">{{ key }}: {{ value }}</span>
+                                            {% endfor %}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            {{ prediction.prediction.result|first }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ prediction.created_at|date:"M d, Y g:i A" }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Back to Home
+            </a>
+            <a href="{% url 'dataset_detail' model.dataset.id %}" class="btn btn-outline-info me-2">
+                <i class="bi bi-file-earmark-spreadsheet"></i> View Dataset
+            </a>
+            <a href="{% url 'make_prediction' model.id %}" class="btn btn-primary">
+                <i class="bi bi-lightning"></i> Make New Prediction
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

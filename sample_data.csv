@@ -1,0 +1,21 @@
+age,income,education,experience,marital_status,loan_approved
+25,50000,Bachelor,2,Single,0
+30,75000,Master,5,Married,1
+35,60000,High School,8,Married,1
+28,45000,Bachelor,3,Single,0
+40,90000,Master,12,Married,1
+22,35000,High School,1,Single,0
+45,80000,PhD,15,Married,1
+32,55000,Bachelor,6,Divorced,0
+38,70000,Master,10,Married,1
+26,40000,High School,2,Single,0
+42,85000,Master,14,Married,1
+29,48000,Bachelor,4,Single,0
+33,65000,Master,7,Married,1
+27,42000,High School,3,Single,0
+36,72000,Bachelor,9,Married,1
+31,58000,Master,5,Divorced,0
+39,78000,PhD,11,Married,1
+24,38000,High School,1,Single,0
+41,82000,Master,13,Married,1
+34,68000,Bachelor,8,Married,1

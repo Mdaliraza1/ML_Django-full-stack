@@ -1,0 +1,263 @@
+{% extends 'ml_app/base.html' %}
+
+{% block title %}{{ dataset.name }} - Dataset Details{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Dataset Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h2 class="fw-bold">
+                        <i class="bi bi-file-earmark-spreadsheet text-primary"></i>
+                        {{ dataset.name }}
+                    </h2>
+                    <p class="text-muted">{{ dataset.description }}</p>
+                    <small class="text-muted">
+                        <i class="bi bi-calendar"></i> Uploaded on {{ dataset.uploaded_at|date:"F d, Y \a\t g:i A" }}
+                    </small>
+                </div>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'visualize_data' dataset.id %}" class="btn btn-outline-info">
+                        <i class="bi bi-graph-up"></i> Visualize
+                    </a>
+                    <a href="{% url 'create_model' dataset.id %}" class="btn btn-primary">
+                        <i class="bi bi-cpu"></i> Create Model
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if info.error %}
+        <div class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>Error loading dataset:</strong> {{ info.error }}
+        </div>
+    {% else %}
+        <!-- Dataset Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-2">
+                <div class="card stats-card text-center">
+                    <div class="card-body">
+                        <h3 class="card-title">{{ info.shape.0 }}</h3>
+                        <p class="card-text">Rows</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card stats-card text-center">
+                    <div class="card-body">
+                        <h3 class="card-title">{{ info.shape.1 }}</h3>
+                        <p class="card-text">Columns</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card stats-card text-center">
+                    <div class="card-body">
+                        <h3 class="card-title">{{ info.feature_columns|length }}</h3>
+                        <p class="card-text">Features</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card stats-card text-center">
+                    <div class="card-body">
+                        <h3 class="card-title">{{ info.missing_before_cleaning }}</h3>
+                        <p class="card-text">Missing (Before)</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card stats-card text-center">
+                    <div class="card-body">
+                        <h3 class="card-title text-success">{{ info.missing_after_cleaning }}</h3>
+                        <p class="card-text">Missing (After)</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card stats-card text-center">
+                    <div class="card-body">
+                        <h3 class="card-title">{{ info.duplicates }}</h3>
+                        <p class="card-text">Duplicates</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Preview -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-table"></i> Data Preview
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            {{ info.head|safe }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Cleaning Information -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-shield-check"></i> Data Cleaning Summary
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h6><i class="bi bi-check-circle text-success"></i> Missing Values</h6>
+                                <p class="mb-0">
+                                    <strong>Before:</strong> {{ info.missing_before_cleaning }} missing values<br>
+                                    <strong>After:</strong> {{ info.missing_after_cleaning }} missing values
+                                </p>
+                            </div>
+                            <div class="col-md-4">
+                                <h6><i class="bi bi-check-circle text-success"></i> Duplicates</h6>
+                                <p class="mb-0">
+                                    <strong>Found:</strong> {{ info.duplicates }} duplicate rows<br>
+                                    <strong>Action:</strong> Will be removed during training
+                                </p>
+                            </div>
+                            <div class="col-md-4">
+                                <h6><i class="bi bi-check-circle text-success"></i> Feature Selection</h6>
+                                <p class="mb-0">
+                                    <strong>Features:</strong> {{ info.feature_columns|length }} columns<br>
+                                    <strong>Excluded:</strong> {{ info.id_columns|length }} ID columns
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column Information -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-list-ul"></i> Column Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Column</th>
+                                        <th>Data Type</th>
+                                        <th>Type</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for column, dtype in info.dtypes.items %}
+                                    <tr>
+                                        <td><code>{{ column }}</code></td>
+                                        <td><span class="badge bg-secondary">{{ dtype }}</span></td>
+                                        <td>
+                                            {% if column in info.id_columns %}
+                                                <span class="badge bg-warning">ID Column</span>
+                                            {% elif column in info.feature_columns %}
+                                                <span class="badge bg-success">Feature</span>
+                                            {% else %}
+                                                <span class="badge bg-info">Target</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-exclamation-triangle"></i> Missing Values
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if info.missing_values %}
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Column</th>
+                                            <th>Missing Count</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for column, count in info.missing_values.items %}
+                                        {% if count > 0 %}
+                                        <tr>
+                                            <td><code>{{ column }}</code></td>
+                                            <td><span class="badge bg-warning">{{ count }}</span></td>
+                                        </tr>
+                                        {% endif %}
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-success mb-0">
+                                <i class="bi bi-check-circle"></i> No missing values found!
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistical Summary -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-graph-up"></i> Statistical Summary
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            {{ info.describe|safe }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Back to Home
+            </a>
+            {% if not info.error %}
+            <a href="{% url 'visualize_data' dataset.id %}" class="btn btn-outline-info me-2">
+                <i class="bi bi-graph-up"></i> Visualize Data
+            </a>
+            <a href="{% url 'create_model' dataset.id %}" class="btn btn-primary">
+                <i class="bi bi-cpu"></i> Create Model
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

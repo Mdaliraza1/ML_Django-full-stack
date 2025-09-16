@@ -1,0 +1,261 @@
+{% extends 'ml_app/base.html' %}
+
+{% block title %}Create Model - {{ dataset.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Dataset Info -->
+            <div class="card mb-4 border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-file-earmark-spreadsheet text-primary"></i>
+                        Dataset: {{ dataset.name }}
+                    </h5>
+                    <p class="card-text text-muted mb-0">{{ dataset.description }}</p>
+                </div>
+            </div>
+
+            <!-- Model Creation Form -->
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-success text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-cpu"></i> Create Machine Learning Model
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Model Name -->
+                        <div class="mb-4">
+                            <label for="{{ form.name.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-tag"></i> Model Name
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.name.errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Model Type -->
+                        <div class="mb-4">
+                            <label for="{{ form.model_type.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-diagram-3"></i> Model Type
+                            </label>
+                            {{ form.model_type }}
+                            <div class="form-text">Choose the type of machine learning problem you want to solve</div>
+                            {% if form.model_type.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.model_type.errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Algorithm -->
+                        <div class="mb-4">
+                            <label for="{{ form.algorithm.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-gear"></i> Algorithm
+                            </label>
+                            {{ form.algorithm }}
+                            <div class="form-text">Select the machine learning algorithm to use</div>
+                            {% if form.algorithm.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.algorithm.errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Target Column -->
+                        <div class="mb-4">
+                            <label for="target_column" class="form-label fw-bold">
+                                <i class="bi bi-bullseye"></i> Target Column
+                            </label>
+                            <select name="target_column" id="target_column" class="form-select" required>
+                                <option value="">Select target column...</option>
+                                {% for column in columns %}
+                                <option value="{{ column }}">{{ column }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Choose the column you want to predict (target variable)</div>
+                        </div>
+
+                        <!-- Excluded Columns Info -->
+                        <div class="alert alert-warning" role="alert">
+                            <h6 class="alert-heading">
+                                <i class="bi bi-exclamation-triangle"></i> Automatic Column Filtering
+                            </h6>
+                            <p class="mb-1">The following columns will be automatically excluded from features:</p>
+                            <ul class="mb-0">
+                                <li><strong>ID columns:</strong> id, index, idx, key, pk (case-insensitive)</li>
+                                <li><strong>Target column:</strong> The column you select above</li>
+                            </ul>
+                        </div>
+
+                        <!-- Model Type Info -->
+                        <div class="alert alert-info" role="alert">
+                            <h6 class="alert-heading">
+                                <i class="bi bi-info-circle"></i> Model Type Information
+                            </h6>
+                            <div id="model-type-info">
+                                <p><strong>Classification:</strong> Predicts categories or classes (e.g., spam/not spam, disease/no disease)</p>
+                                <p><strong>Regression:</strong> Predicts continuous numerical values (e.g., price, temperature, sales)</p>
+                                <p><strong>Clustering:</strong> Groups similar data points together without predefined categories</p>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'dataset_detail' dataset.id %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="bi bi-arrow-left"></i> Back to Dataset
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-play-circle"></i> Train Model
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Available Columns -->
+            <div class="card mt-4 border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-list-ul"></i> Available Columns
+                    </h5>
+                    <div class="row">
+                        {% for column in columns %}
+                        <div class="col-md-4 col-sm-6 mb-2">
+                            <span class="badge bg-secondary">{{ column }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Use more robust selectors
+    const modelTypeSelect = document.querySelector('select[name="model_type"]');
+    const algorithmSelect = document.querySelector('select[name="algorithm"]');
+    const modelTypeInfo = document.getElementById('model-type-info');
+    
+    // Debug: Check if elements are found
+    console.log('Model type select:', modelTypeSelect);
+    console.log('Algorithm select:', algorithmSelect);
+    console.log('Model type info:', modelTypeInfo);
+    
+    function updateAlgorithmOptions() {
+        if (!modelTypeSelect || !algorithmSelect) {
+            console.error('Required elements not found');
+            return;
+        }
+        
+        const modelType = modelTypeSelect.value;
+        console.log('Model type selected:', modelType);
+        
+        // Clear existing options completely
+        algorithmSelect.innerHTML = '';
+        
+        let options = [];
+        if (modelType === 'classification') {
+            options = [
+                {value: '', text: 'Select algorithm...'},
+                {value: 'random_forest', text: 'Random Forest Classifier'},
+                {value: 'logistic_regression', text: 'Logistic Regression'},
+                {value: 'svm', text: 'Support Vector Machine'}
+            ];
+        } else if (modelType === 'regression') {
+            options = [
+                {value: '', text: 'Select algorithm...'},
+                {value: 'random_forest', text: 'Random Forest Regressor'},
+                {value: 'linear_regression', text: 'Linear Regression'},
+                {value: 'svm', text: 'Support Vector Regression'}
+            ];
+        } else if (modelType === 'clustering') {
+            options = [
+                {value: '', text: 'Select algorithm...'},
+                {value: 'kmeans', text: 'K-Means Clustering'}
+            ];
+        } else {
+            // Default case - show all options
+            options = [
+                {value: '', text: 'Select algorithm...'},
+                {value: 'random_forest', text: 'Random Forest'},
+                {value: 'logistic_regression', text: 'Logistic Regression'},
+                {value: 'linear_regression', text: 'Linear Regression'},
+                {value: 'svm', text: 'Support Vector Machine'},
+                {value: 'kmeans', text: 'K-Means Clustering'}
+            ];
+        }
+        
+        options.forEach(option => {
+            const optionElement = document.createElement('option');
+            optionElement.value = option.value;
+            optionElement.textContent = option.text;
+            algorithmSelect.appendChild(optionElement);
+        });
+        
+        console.log('Updated algorithm options:', options);
+    }
+    
+    function updateModelTypeInfo() {
+        if (!modelTypeSelect || !modelTypeInfo) {
+            return;
+        }
+        
+        const modelType = modelTypeSelect.value;
+        let info = '';
+        
+        if (modelType === 'classification') {
+            info = '<p><strong>Classification:</strong> Predicts categories or classes (e.g., spam/not spam, disease/no disease)</p>';
+        } else if (modelType === 'regression') {
+            info = '<p><strong>Regression:</strong> Predicts continuous numerical values (e.g., price, temperature, sales)</p>';
+        } else if (modelType === 'clustering') {
+            info = '<p><strong>Clustering:</strong> Groups similar data points together without predefined categories</p>';
+        } else {
+            info = '<p><strong>Classification:</strong> Predicts categories or classes (e.g., spam/not spam, disease/no disease)</p><p><strong>Regression:</strong> Predicts continuous numerical values (e.g., price, temperature, sales)</p><p><strong>Clustering:</strong> Groups similar data points together without predefined categories</p>';
+        }
+        
+        modelTypeInfo.innerHTML = info;
+    }
+    
+    if (modelTypeSelect) {
+        modelTypeSelect.addEventListener('change', function() {
+            console.log('Model type changed to:', this.value);
+            updateAlgorithmOptions();
+            updateModelTypeInfo();
+        });
+        
+        // Initialize with a small delay to ensure DOM is ready
+        setTimeout(() => {
+            updateAlgorithmOptions();
+            updateModelTypeInfo();
+        }, 100);
+    } else {
+        console.error('Model type select element not found');
+    }
+    
+    // Also try to initialize after a longer delay as backup
+    setTimeout(() => {
+        if (modelTypeSelect && algorithmSelect) {
+            console.log('Backup initialization...');
+            updateAlgorithmOptions();
+            updateModelTypeInfo();
+        }
+    }, 500);
+});
+</script>
+{% endblock %}

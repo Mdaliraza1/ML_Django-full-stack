@@ -1,0 +1,167 @@
+{% extends 'ml_app/base.html' %}
+
+{% block title %}Home - Django ML Project{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Machine Learning Made Simple</h1>
+                <p class="lead mb-4">Upload your CSV data, train machine learning models, and make predictions with our intuitive Django-based platform.</p>
+                <a href="{% url 'upload_dataset' %}" class="btn btn-light btn-lg">
+                    <i class="bi bi-upload"></i> Get Started
+                </a>
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="bi bi-graph-up feature-icon"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold">Features</h2>
+                <p class="lead">Everything you need for machine learning in one place</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 card-hover border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-file-earmark-spreadsheet feature-icon mb-3"></i>
+                        <h5 class="card-title">CSV Upload</h5>
+                        <p class="card-text">Easily upload and manage your CSV datasets with automatic data validation and preview.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 card-hover border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-cpu feature-icon mb-3"></i>
+                        <h5 class="card-title">Multiple Algorithms</h5>
+                        <p class="card-text">Choose from various ML algorithms including Random Forest, SVM, Linear Regression, and more.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 card-hover border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-graph-up feature-icon mb-3"></i>
+                        <h5 class="card-title">Data Visualization</h5>
+                        <p class="card-text">Visualize your data with correlation heatmaps, distributions, and statistical plots.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Datasets Section -->
+{% if datasets %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3 class="fw-bold">Your Datasets</h3>
+                <p class="text-muted">Manage and explore your uploaded datasets</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for dataset in datasets %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 card-hover border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-file-earmark-spreadsheet text-primary"></i>
+                            {{ dataset.name }}
+                        </h5>
+                        <p class="card-text text-muted small">{{ dataset.description|truncatechars:100 }}</p>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar"></i> {{ dataset.uploaded_at|date:"M d, Y" }}
+                            </small>
+                        </p>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'dataset_detail' dataset.id %}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-eye"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Models Section -->
+{% if models %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3 class="fw-bold">Your Models</h3>
+                <p class="text-muted">Trained machine learning models ready for predictions</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for model in models %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 card-hover border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-cpu text-success"></i>
+                                {{ model.name }}
+                            </h5>
+                            <span class="badge bg-{% if model.model_type == 'classification' %}primary{% elif model.model_type == 'regression' %}info{% else %}warning{% endif %}">
+                                {{ model.get_model_type_display }}
+                            </span>
+                        </div>
+                        <p class="card-text text-muted small">
+                            <i class="bi bi-diagram-3"></i> {{ model.algorithm|title }}
+                        </p>
+                        {% if model.accuracy %}
+                        <p class="card-text">
+                            <small class="text-success">
+                                <i class="bi bi-check-circle"></i> Accuracy: {{ model.accuracy|floatformat:2 }}%
+                            </small>
+                        </p>
+                        {% endif %}
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar"></i> {{ model.created_at|date:"M d, Y" }}
+                            </small>
+                        </p>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'model_detail' model.id %}" class="btn btn-outline-success btn-sm">
+                                <i class="bi bi-eye"></i> View Model
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Quick Start Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container text-center">
+        <h3 class="fw-bold mb-3">Ready to Get Started?</h3>
+        <p class="lead mb-4">Upload your first dataset and start building machine learning models today!</p>
+        <a href="{% url 'upload_dataset' %}" class="btn btn-light btn-lg">
+            <i class="bi bi-upload"></i> Upload Your First Dataset
+        </a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'ml_app/base.html' %}
+
+{% block title %}Data Visualization - {{ dataset.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Dataset Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h2 class="fw-bold">
+                        <i class="bi bi-graph-up text-info"></i>
+                        Data Visualization
+                    </h2>
+                    <p class="text-muted">Dataset: {{ dataset.name }}</p>
+                    <small class="text-muted">
+                        <i class="bi bi-calendar"></i> Uploaded on {{ dataset.uploaded_at|date:"F d, Y \a\t g:i A" }}
+                    </small>
+                </div>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'dataset_detail' dataset.id %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Dataset
+                    </a>
+                    <a href="{% url 'create_model' dataset.id %}" class="btn btn-primary">
+                        <i class="bi bi-cpu"></i> Create Model
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if graphic %}
+        <!-- Visualization -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-graph-up"></i> Data Analysis Charts
+                        </h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <img src="data:image/png;base64,{{ graphic }}" class="img-fluid" alt="Data Visualization">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart Information -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-info-circle"></i> Chart Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success"></i>
+                                <strong>Correlation Heatmap:</strong> Shows relationships between numeric variables
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success"></i>
+                                <strong>Distribution Plot:</strong> Shows the distribution of the first numeric column
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success"></i>
+                                <strong>Box Plot:</strong> Shows statistical summary of numeric columns
+                            </li>
+                            <li class="mb-0">
+                                <i class="bi bi-check-circle text-success"></i>
+                                <strong>Missing Values:</strong> Shows columns with missing data
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-lightbulb"></i> Interpretation Tips
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <i class="bi bi-arrow-right text-primary"></i>
+                                <strong>Correlation:</strong> Values close to 1 or -1 indicate strong relationships
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-arrow-right text-primary"></i>
+                                <strong>Distribution:</strong> Look for normal distribution or skewness
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-arrow-right text-primary"></i>
+                                <strong>Box Plot:</strong> Shows median, quartiles, and outliers
+                            </li>
+                            <li class="mb-0">
+                                <i class="bi bi-arrow-right text-primary"></i>
+                                <strong>Missing Data:</strong> Consider data cleaning if many missing values
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Error Message -->
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-danger" role="alert">
+                    <h4 class="alert-heading">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Visualization Error
+                    </h4>
+                    <p>Unable to create data visualization. This could be due to:</p>
+                    <ul class="mb-0">
+                        <li>Dataset contains no numeric columns</li>
+                        <li>Dataset is too large to process</li>
+                        <li>Dataset format is not supported</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Back to Home
+            </a>
+            <a href="{% url 'dataset_detail' dataset.id %}" class="btn btn-outline-info me-2">
+                <i class="bi bi-file-earmark-spreadsheet"></i> View Dataset Details
+            </a>
+            <a href="{% url 'create_model' dataset.id %}" class="btn btn-primary">
+                <i class="bi bi-cpu"></i> Create Model
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
